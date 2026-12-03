@@ -4,7 +4,7 @@ Application PHP dynamique de gestion des agents, utilisant MySQL 8.0.16+ ou Mari
 
 ## 1. Installation de la base de données
 
-Dans l'ordre :
+Pour une nouvelle installation, importez le schéma complet :
 
 ```bash
 mysql -u root -p < database/schema.sql
@@ -12,19 +12,15 @@ mysql -u root -p < database/schema.sql
 
 `schema.sql` regroupe les tables principales et les modules nécessaires à l’application. Les structures organisationnelles sont stockées dans une seule table hiérarchique. La table `agents_actuels` est un cache actualisé par des déclencheurs SQL; les procédures et déclencheurs du fichier nécessitent un import via le client MySQL/MariaDB. La table `revision_systeme` sert à signaler les modifications aux autres sessions connectées.
 
-Sur une base existante déjà adaptée au schéma unifié, exécutez une seule fois `database/migration_revision_systeme.sql` avant de déployer cette version.
-
 Le schéma initialise également le Secrétariat Exécutif, les 13 parcs nationaux référencés dans le code et les situations familiales `Marié(e)`, `Célibataire` et `Divorcé(e)`.
 
-Pour une nouvelle installation, utilisez exclusivement `database/schema.sql`. Les fichiers `database/migration_*.sql` sont des corrections ponctuelles réservées aux bases existantes et ne remplacent pas le schéma complet.
+Pour une base existante, sauvegardez-la et vérifiez sa compatibilité avec `database/schema.sql` avant déploiement.
 
 Après import, créez au minimum les rôles `Administrateur`, `Utilisateur` et `Lecteur`, puis le premier compte administrateur avec un mot de passe haché par `password_hash()` en PHP. Les comptes ne peuvent pas se connecter tant qu’un rôle et un compte actif n’existent pas.
 
-Sur une base existante, après avoir créé ces rôles, exécutez une seule fois `database/migration_descriptions_roles.sql` pour définir des descriptions claires de leurs responsabilités.
-
 ## 2. Configuration de la connexion
 
-Copiez `.env.example` vers `.env`, puis renseignez les paramètres de connexion :
+Créez un fichier `.env` à la racine du projet et renseignez les paramètres de connexion :
 
 ```dotenv
 ANPN_DB_HOST=localhost
@@ -33,7 +29,7 @@ ANPN_DB_USER=root
 ANPN_DB_PASS=
 ```
 
-Sous PowerShell, utilisez `Copy-Item .env.example .env`. Le fichier `.env` local n’est pas suivi par Git et n’est pas accessible depuis le navigateur. Les variables d’environnement définies par le serveur prennent priorité sur les valeurs du fichier. Pour la production, utilisez un compte MySQL dédié plutôt que `root`.
+Sous PowerShell, créez le fichier avec `New-Item .env -ItemType File`, puis renseignez les valeurs ci-dessus. Le fichier `.env` local n’est pas suivi par Git et n’est pas accessible depuis le navigateur. Les variables d’environnement définies par le serveur prennent priorité sur les valeurs du fichier. Pour la production, utilisez un compte MySQL dédié plutôt que `root`.
 
 ## 3. Lancer le projet
 
@@ -51,22 +47,28 @@ Avec WAMP/XAMPP/MAMP : placez le dossier dans `www/`/`htdocs/` et ouvrez `http:/
 
 ```
 anpn/
+├── app/
+│   ├── Controllers/             Contrôleurs des pages et des API
+│   ├── Models/                  Accès aux données et opérations métier
+│   ├── Core/                    Autoload et moteur de rendu des vues
+│   └── bootstrap.php            Initialisation de l’application MVC
 ├── public/                      Racine exposée par Apache
-│   ├── index.php                Connexion et redirection vers app.php
-│   ├── app.php                  Page unique contenant l'interface HTML
-│   ├── logout.php               Déconnexion
-│   ├── api/                     Endpoints JSON et actions AJAX
+│   ├── index.php                Contrôleur d’authentification
+│   ├── app.php                  Point d’entrée et dispatch des pages
+│   ├── logout.php               Contrôleur de déconnexion
+│   ├── api/                     Adaptateurs des routes JSON historiques
 │   ├── assets/                  CSS, JavaScript et bibliothèques frontend
 │   ├── bootstrap/               Ressources Bootstrap publiques
 │   ├── images/                  Images publiques
-│   └── uploads/                 Documents téléversés accessibles par l’application
+│   └── uploads/                 Documents téléversés par l’application
+├── views/                       Vues PHP rendues par les contrôleurs
 ├── config/                      Connexion PDO et configuration interne
-├── includes/                    Authentification, audit et composants PHP partagés
-├── views/                       Vues PHP incluses par les contrôleurs
-├── database/                    Schémas et migrations SQL
-├── vendor/                      Dépendances Composer
-├── .htaccess                    Point d’entrée Apache et règles de protection
+├── includes/                    Helpers partagés d’authentification et d’audit
+├── database/                    Schéma SQL de l’application
+└── .htaccess                    Routage Apache et règles de protection
 ```
+
+L’application suit un MVC natif en PHP, sans framework : les contrôleurs reçoivent les requêtes et coordonnent les traitements, les modèles portent les accès aux données et les opérations métier, et les vues présentent les pages. Les scripts de `public/api/` conservent les chemins AJAX historiques et délèguent le traitement aux contrôleurs MVC.
 
 Le fichier `.htaccess` conserve les URLs historiques (`/anpn/app.php`, `/anpn/api/...`, `/anpn/assets/...`) tout en servant physiquement les fichiers depuis `public/`. Les dossiers internes ne sont pas accessibles directement depuis le navigateur.
 

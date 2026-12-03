@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Documentation technique — ANPN RH</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 19mm; }
+* { box-sizing: border-box; }
+body { color: #263238; font: 10pt/1.48 "Segoe UI", Arial, sans-serif; margin: 0; }
+h1, h2, h3 { color: #174d2b; page-break-after: avoid; }
+h1 { font-size: 30pt; line-height: 1.12; margin: 0 0 12pt; }
+h2 { border-bottom: 1px solid #c8d8cc; font-size: 17pt; margin: 0 0 12pt; padding-bottom: 5pt; }
+h3 { font-size: 12pt; margin: 13pt 0 5pt; }
+p { margin: 0 0 8pt; }
+ul, ol { margin: 3pt 0 10pt; padding-left: 19pt; }
+li { margin: 0 0 4pt; }
+code { color: #174d2b; font: 9pt Consolas, monospace; }
+pre { background: #f2f6f3; border-left: 3px solid #28663b; margin: 7pt 0 11pt; padding: 8pt 10pt; white-space: pre-wrap; font: 8.5pt/1.4 Consolas, monospace; }
+table { border-collapse: collapse; margin: 7pt 0 12pt; width: 100%; }
+th, td { border: 1px solid #d5dfd8; padding: 6pt 7pt; text-align: left; vertical-align: top; }
+th { background: #eaf1ec; color: #174d2b; }
+.cover { align-items: flex-start; background: #174d2b; color: white; display: flex; flex-direction: column; height: 245mm; justify-content: center; margin: -18mm -17mm 0; padding: 24mm; page-break-after: always; }
+.cover h1, .cover h2 { border: 0; color: white; }
+.cover h1 { max-width: 150mm; }
+.cover h2 { font-size: 17pt; font-weight: 400; margin: 0 0 24pt; }
+.cover p { color: #e5eee7; font-size: 11pt; }
+.eyebrow { color: #b7d6bf; font-size: 9pt; font-weight: 700; letter-spacing: 2pt; margin-bottom: 14pt; text-transform: uppercase; }
+.callout { background: #f2f6f3; border-left: 3px solid #28663b; margin: 9pt 0; padding: 8pt 11pt; }
+.small { color: #5b6b61; font-size: 8.5pt; }
+.page { page-break-before: always; }
+.keep { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+<header class="cover">
+  <div class="eyebrow">ANPN · Ressources humaines</div>
+  <h1>Documentation technique</h1>
+  <h2>Système de gestion des agents</h2>
+  <p>Architecture, routes, données, sécurité et exploitation</p>
+  <p>Édition mise à jour le 3 décembre 2026</p>
+</header>
+
+<section>
+  <h2>1. Présentation du système</h2>
+  <p>ANPN RH est une application web de gestion des agents développée en PHP et MySQL. Elle fournit un espace d’authentification, un tableau de bord et des modules de gestion des agents, dossiers, affectations, structures, documents, paramètres, rôles, audit et profil.</p>
+  <table>
+    <tr><th>Composant</th><th>Rôle</th></tr>
+    <tr><td>PHP 8.2 et PDO</td><td>Traitements serveur, contrôleurs MVC et accès paramétré à MySQL.</td></tr>
+    <tr><td>MySQL 8.0.16+ ou MariaDB 10.4+</td><td>Stockage relationnel défini par <code>database/schema.sql</code>.</td></tr>
+    <tr><td>Apache avec mod_rewrite</td><td>Routes propres, accès aux ressources publiques et protection des fichiers internes.</td></tr>
+    <tr><td>JavaScript, Bootstrap, Leaflet</td><td>Navigation des onglets, appels JSON, formulaires et carte des sites.</td></tr>
+  </table>
+  <div class="callout"><strong>Déploiement local vérifié :</strong> XAMPP sous Windows, Apache 2.4, PHP 8.2 et MySQL. Les versions de production doivent respecter les prérequis ci-dessus.</div>
+</section>
+
+<section class="page">
+  <h2>2. Architecture applicative</h2>
+  <p>L’application utilise un MVC natif, sans framework. <code>app/bootstrap.php</code> enregistre l’autoloader de l’espace de noms <code>ANPN\</code>. Les contrôleurs coordonnent les requêtes, les modèles réalisent les opérations de données et <code>app/Core/View.php</code> rend les vues de <code>views/</code>.</p>
+  <pre>Requête HTTP
+  → Apache / .htaccess
+  → point d’entrée public (public/index.php, app.php ou api/*.php)
+  → garde d’authentification et d’autorisation
+  → contrôleur ANPN\Controllers
+  → modèle ANPN\Models (PDO / MySQL)
+  → vue PHP ou réponse JSON</pre>
+  <table>
+    <tr><th>Répertoire</th><th>Responsabilité</th></tr>
+    <tr><td><code>app/Controllers/</code></td><td>Contrôleurs de pages et d’API.</td></tr>
+    <tr><td><code>app/Models/</code></td><td>Requêtes SQL et règles métier.</td></tr>
+    <tr><td><code>app/Core/</code></td><td>Autoload et rendu des vues.</td></tr>
+    <tr><td><code>app/Support/</code></td><td>Services partagés de l’application.</td></tr>
+    <tr><td><code>public/</code></td><td>Racine publique : points d’entrée, adaptateurs API, CSS/JS, images et téléversements.</td></tr>
+    <tr><td><code>views/</code></td><td>Gabarits PHP de l’interface.</td></tr>
+    <tr><td><code>config/</code> et <code>includes/</code></td><td>Connexion PDO, authentification, audit et fonctions partagées.</td></tr>
+    <tr><td><code>database/schema.sql</code></td><td>Tables, procédures, déclencheurs et données de référence du schéma.</td></tr>
+  </table>
+  <p>Le navigateur reçoit un shell composé des onglets autorisés. <code>app_bootstrap.js</code> importe à la demande les modules de page; <code>app_shell.js</code> change d’onglet sans rechargement complet et charge les fragments nécessaires. Les requêtes métier utilisent les adaptateurs JSON de <code>public/api/</code>.</p>
+</section>
+
+<section class="page">
+  <h2>3. Routage HTTP</h2>
+  <p>Le fichier racine <code>.htaccess</code> masque le répertoire physique <code>public/</code>. L’application est installée ici sous le chemin local <code>/ANPN</code>; les règles de redirection historiques contiennent ce préfixe et doivent être adaptées si le dossier de déploiement change.</p>
+  <table>
+    <tr><th>URL</th><th>Usage</th></tr>
+    <tr><td><code>/ANPN/index</code></td><td>Connexion et authentification.</td></tr>
+    <tr><td><code>/ANPN/app?tab=dashboard</code></td><td>Shell applicatif et onglet demandé.</td></tr>
+    <tr><td><code>/ANPN/workspace</code></td><td>Alias stable du shell applicatif.</td></tr>
+    <tr><td><code>/ANPN/logout</code></td><td>Déconnexion.</td></tr>
+    <tr><td><code>/ANPN/api/{nom}</code></td><td>Route JSON vers <code>public/api/{nom}.php</code>.</td></tr>
+    <tr><td><code>/ANPN/assets/…</code>, <code>/bootstrap/…</code>, <code>/images/…</code></td><td>Ressources servies depuis <code>public/</code>.</td></tr>
+  </table>
+  <p>Les routes de pages incluent <code>dashboard</code>, <code>agents</code>, <code>affectations</code>, <code>structures</code>, <code>ged</code>, <code>parametres</code>, <code>audit</code> et <code>profil</code>. Elles sont des onglets de <code>/app?tab=…</code>, et non des répertoires autonomes.</p>
+  <div class="callout"><strong>Route /app :</strong> le dépôt possède aussi un répertoire source <code>app/</code>. <code>DirectorySlash Off</code> évite la redirection Apache vers <code>/app/</code>; l’ancienne URL avec slash est redirigée vers <code>/workspace</code> pour conserver des chemins d’assets corrects, y compris si le navigateur a mémorisé une ancienne redirection.</div>
+  <h3>Principaux adaptateurs API</h3>
+  <p><code>agents_list</code>, <code>agent_create</code>, <code>agent_update</code>, <code>agents_delete</code>, <code>agents_import</code>, <code>agent_sections</code>, <code>agent_records</code>, <code>agent_family</code>, <code>agent_status</code>, <code>agent_alerts</code>, <code>affectations_carte</code>, <code>affectation_create</code>, <code>affectation_delete</code>, <code>documents_list</code>, <code>lookups</code>, <code>contract_create</code>, <code>dashboard_agents_actifs</code>, <code>parametres_manage</code>, <code>rbac_manage</code>, <code>profile_password</code>, <code>audit_logs</code>, <code>session_activity</code>, <code>sync_revision</code> et <code>backup_download</code>.</p>
+</section>
+
+<section class="page">
+  <h2>4. Modules fonctionnels</h2>
+  <ul>
+    <li><strong>Tableau de bord :</strong> effectifs, types de contrats et indicateurs de suivi.</li>
+    <li><strong>Agents :</strong> liste filtrable et recherchable, création, modification, suppression autorisée, import et export.</li>
+    <li><strong>Dossier agent :</strong> informations personnelles, carrière, périodes, contrats, coordonnées, situation familiale, documents, équipements et alertes.</li>
+    <li><strong>Affectations :</strong> sites, carte Leaflet/OpenStreetMap, répartition des agents et gestion des emplacements.</li>
+    <li><strong>Structures :</strong> directions, services, cellules, parcs et agences, gérés dans la hiérarchie organisationnelle.</li>
+    <li><strong>GED :</strong> recherche et consultation des documents associés aux agents.</li>
+    <li><strong>Paramètres :</strong> types de contrats, postes, documents, utilisateurs et gestion des accès par rôle.</li>
+    <li><strong>Audit :</strong> événements et sessions utilisateur accessibles selon les droits.</li>
+    <li><strong>Profil :</strong> consultation du profil et changement du mot de passe.</li>
+  </ul>
+  <p>Les onglets sont filtrés selon les espaces accessibles à l’utilisateur. Les opérations d’écriture requièrent les contrôles d’accès correspondants. Les modules clients chargent leurs données via les routes JSON; une réponse 401 indique une session absente ou expirée et une réponse 403 un droit insuffisant.</p>
+  <h3>Synchronisation</h3>
+  <p>Les clients vérifient la révision du système à intervalles réguliers. Après une modification, le module actif peut être actualisé sans remplacer un formulaire en cours d’édition; les autres onglets sont rafraîchis lorsqu’ils sont consultés.</p>
+</section>
+
+<section class="page">
+  <h2>5. Modèle de données et données courantes</h2>
+  <p><code>agents</code> contient l’identité. <code>periodes_agent</code> conserve les périodes d’emploi, de poste, de contrat et de lieu d’affectation avec leurs dates. Les autres tables couvrent notamment les structures, utilisateurs/rôles, documents, familles, formations, avantages et journal d’audit.</p>
+  <p><code>agents_actuels</code> est une table de synthèse maintenue par les procédures et déclencheurs définis dans <code>database/schema.sql</code>. Elle sert de cache à plusieurs vues et indicateurs; elle ne remplace pas l’historique des périodes.</p>
+  <div class="callout"><strong>Règle utilisée par la liste des agents :</strong> le poste et l’affectation affichés sont maintenant lus depuis la période de contrat active, définie par <code>date_debut ≤ CURDATE()</code> et <code>date_fin IS NULL ou date_fin ≥ CURDATE()</code>. En cas de plusieurs périodes admissibles, la plus récente est sélectionnée par date de début puis identifiant. Cette règle est alignée sur le dossier agent et évite d’afficher des tirets lorsque les libellés de la table cache sont absents.</div>
+  <p>Les filtres poste/affectation utilisent les mêmes jointures vers les tables <code>postes</code> et <code>lieux_affectation</code> que les valeurs de la liste. Une correction de données historiques doit être réalisée dans les périodes pertinentes, et non uniquement dans le cache.</p>
+</section>
+
+<section class="page">
+  <h2>6. Configuration et installation</h2>
+  <ol>
+    <li>Installer Apache avec <code>mod_rewrite</code>, PHP avec PDO MySQL, et MySQL 8.0.16+ ou MariaDB 10.4+.</li>
+    <li>Placer le projet dans le répertoire web. L’accès public passe par le <code>.htaccess</code> du dépôt et les scripts de <code>public/</code>.</li>
+    <li>Créer la base puis importer <code>database/schema.sql</code> avec un client MySQL/MariaDB capable de traiter les délimiteurs, procédures et déclencheurs.</li>
+    <li>Créer le fichier local <code>.env</code> à la racine avec les clés <code>ANPN_DB_HOST</code>, <code>ANPN_DB_NAME</code>, <code>ANPN_DB_USER</code> et <code>ANPN_DB_PASS</code>. Les variables d’environnement du serveur prévalent.</li>
+    <li>Créer les rôles et le premier compte administrateur selon la procédure interne. Utiliser un compte MySQL dédié et des secrets propres à l’environnement en production.</li>
+    <li>Vérifier que le serveur web peut écrire dans <code>public/uploads/agents/</code> si des documents sont téléversés.</li>
+    <li>Ouvrir <code>http://localhost/ANPN/index</code>, se connecter, puis accéder au shell via <code>/ANPN/workspace</code>.</li>
+  </ol>
+  <p>La connexion PDO est centralisée dans <code>config/database.php</code>. Le fichier local <code>.env</code> ne doit jamais être publié. La racine HTTP du projet est protégée par les règles Apache; ne pas exposer directement les répertoires <code>config/</code>, <code>includes/</code>, <code>database/</code>, <code>views/</code> ou <code>app/</code>.</p>
+</section>
+
+<section class="page">
+  <h2>7. Sécurité et exploitation</h2>
+  <ul>
+    <li>Les routes privées vérifient la session; les contrôleurs appliquent les permissions, rôles ou espaces autorisés.</li>
+    <li>Les formulaires de modification doivent inclure le jeton CSRF attendu par les helpers d’authentification.</li>
+    <li>Les requêtes SQL utilisent PDO et des paramètres liés; ne pas concaténer directement des valeurs utilisateur dans SQL.</li>
+    <li>Activer HTTPS, désactiver l’affichage des erreurs PHP en production et conserver les journaux côté serveur.</li>
+    <li>Ne pas exposer les sauvegardes ni les fichiers de configuration au serveur web. Contrôler les permissions et la conservation des téléversements.</li>
+    <li>Sauvegarder la base avant toute évolution de schéma; les scripts SQL existants doivent être examinés et testés avant application sur une base en production.</li>
+  </ul>
+  <h3>Vérifications</h3>
+  <p>Le projet déclare une commande de test PHPUnit dans <code>composer.json</code>; l’exécution dépend de l’installation des dépendances de développement. Au moment de cette édition, aucun test automatisé n’a été découvert par le contrôleur de tests VS Code. La syntaxe des 112 fichiers PHP a été vérifiée et les principaux modules ont été parcourus dans le navigateur local.</p>
+  <p class="small">Cette documentation décrit les fichiers et règles présents dans le dépôt au 3 décembre 2026. Vérifier les paramètres réels, droits d’accès et sauvegardes dans l’environnement cible avant chaque mise en production.</p>
+</section>
+</body>
+</html>

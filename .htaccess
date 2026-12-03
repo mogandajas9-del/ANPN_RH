@@ -1,8 +1,16 @@
 Options -Indexes
 
 DirectoryIndex index.php
+DirectorySlash Off
 
 RewriteEngine On
+
+# L’ancien /app peut être mémorisé par le navigateur comme /app/ à cause du
+# dossier source app/. Envoie cette URL vers une route sans collision.
+RewriteCond %{REQUEST_URI} ^(.*/)app/$
+RewriteRule ^app/$ %1workspace [R=302,L,NE]
+RewriteCond %{REQUEST_URI} ^(.*/)workspace/$
+RewriteRule ^workspace/$ %1workspace [R=302,L,NE]
 
 # Redirige les requêtes directes contenant une extension PHP vers des URLs propres.
 # THE_REQUEST évite que cette redirection n’affecte les réécritures internes d’Apache.
@@ -14,6 +22,7 @@ RewriteRule ^$ public/index.php [END]
 
 # Définit les routes propres des pages principales de l’application.
 RewriteRule ^(index|app|logout)/?$ public/$1.php [END]
+RewriteRule ^workspace/?$ public/app.php [END]
 
 # Redirige les anciennes URLs d’API contenant .php vers des URLs sans extension.
 RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$ [NC]

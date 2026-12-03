@@ -5,6 +5,8 @@
  */
 $canManageUsers = $canManageUsers ?? false;
 $canWriteData = $canWriteData ?? false;
+$isReader = $isReader ?? false;
+$isAdmin = $isAdmin ?? false;
 $contrats = $contrats ?? [];
 $postes = $postes ?? [];
 $posteStructures = $posteStructures ?? [];
@@ -71,7 +73,7 @@ $structureTypeLabels = [
 foreach ($roles as $role) {
     $roleNames[(int)$role['id']] = (string)$role['nom_role'];
 }
-if (isReader()) {
+if ($isReader) {
     http_response_code(403);
     echo '<div class="main-content"><div class="page-toolbar"><div class="page-title parametres-page-title">PARAMÈTRES</div></div><div class="content-container"><div class="section-card"><div class="section-body"><div class="alert-item danger"><i class="bi bi-slash-circle me-2"></i> Accès refusé : le profil lecteur ne peut pas consulter cet espace.</div></div></div></div></div>';
     return;
@@ -85,7 +87,7 @@ if (isReader()) {
                 <button type="button" class="action-btn" id="btnAddUser"><i class="bi bi-person-plus"></i> Ajouter un utilisateur</button>
                 <button type="button" class="action-btn" id="btnEditUser"><i class="bi bi-person-gear"></i> Modifier un utilisateur</button>
             <?php endif; ?>
-            <?php if ($canWriteData && !$canManageUsers): ?><span class="text-muted small me-2">Écriture autorisée</span><?php elseif (isReader()): ?><span class="text-muted small me-2">Lecture seule</span><?php endif; ?>
+            <?php if ($canWriteData && !$canManageUsers): ?><span class="text-muted small me-2">Écriture autorisée</span><?php elseif ($isReader): ?><span class="text-muted small me-2">Lecture seule</span><?php endif; ?>
             <button type="button" class="action-btn" id="btnRefresh"><i class="bi bi-arrow-clockwise"></i> Rafraîchir</button>
         </div>
     </div>
@@ -104,7 +106,7 @@ if (isReader()) {
                     <?php if ($utilisateurs): ?><div class="table-responsive"><table class="table user-table mb-0"><thead><tr><th>Utilisateur</th><th>Email</th><th>Rôle</th><th class="text-end">Actions</th></tr></thead><tbody><?php foreach ($utilisateurs as $user): ?><tr><td><strong><?= htmlspecialchars($user['prenom'] . ' ' . $user['nom']) ?></strong><div class="text-muted">#<?= (int)$user['id'] ?></div></td><td><?= htmlspecialchars($user['email']) ?></td><td><?= htmlspecialchars($roleNames[(int)($user['role_id'] ?? 0)] ?? 'Non défini') ?></td><td class="text-end"><button type="button" class="btn btn-sm btn-outline-secondary utilisateur-edit" data-id="<?= (int)$user['id'] ?>" data-prenom="<?= htmlspecialchars($user['prenom'], ENT_QUOTES) ?>" data-nom="<?= htmlspecialchars($user['nom'], ENT_QUOTES) ?>" data-email="<?= htmlspecialchars($user['email'], ENT_QUOTES) ?>" data-role="<?= htmlspecialchars($user['role_id'] ?? '') ?>" title="Modifier"><i class="bi bi-pencil"></i></button><button type="button" class="btn btn-sm btn-outline-danger record-delete" data-kind="utilisateur-delete" data-id="<?= (int)$user['id'] ?>" data-libelle="<?= htmlspecialchars($user['prenom'] . ' ' . $user['nom'], ENT_QUOTES) ?>" title="Supprimer"><i class="bi bi-trash"></i></button></td></tr><?php endforeach; ?></tbody></table></div><?php else: ?><div class="text-muted">Aucun utilisateur défini.</div><?php endif; ?>
                 </div></div></div>
             <?php endif; ?>
-            <?php if (isAdmin()): ?>
+            <?php if ($isAdmin): ?>
                 <div class="section-card">
                     <div class="section-header">RÔLES ET ACCÈS <button type="button" id="btnAddRole" class="btn-record-add"><i class="bi bi-plus"></i> Ajouter un rôle</button></div>
                     <div class="section-body">

@@ -77,7 +77,7 @@ $prochaine = $prochaine ?? null;
                             </tr>
                             <tr>
                                 <th scope="row" class="info-label">Date de Naissance</th>
-                                <td class="info-value"><?= $agent['date_naiss'] ? htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($agent['date_naiss']))) : '—' ?></td>
+                                <td class="info-value"><?= $agent['date_naiss'] ? htmlspecialchars(date('d/m/Y', strtotime($agent['date_naiss']))) : '—' ?></td>
                                 <th scope="row" class="info-label">Affectation Actuelle</th>
                                 <td class="info-value"><?= htmlspecialchars($agent['affectation_actuelle'] ?: '—') ?></td>
                             </tr>
@@ -85,7 +85,7 @@ $prochaine = $prochaine ?? null;
                                 <th scope="row" class="info-label">Sexe</th>
                                 <td class="info-value"><?= htmlspecialchars($agent['sexe'] ?: '—') ?></td>
                                 <th scope="row" class="info-label">Date d'Entrée</th>
-                                <td class="info-value"><?= $agent['date_entree'] ? htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($agent['date_entree']))) : '—' ?></td>
+                                <td class="info-value"><?= $agent['date_entree'] ? htmlspecialchars(date('d/m/Y', strtotime($agent['date_entree']))) : '—' ?></td>
                             </tr>
                             <tr>
                                 <th scope="row" class="info-label">Nationalité</th>
@@ -100,10 +100,10 @@ $prochaine = $prochaine ?? null;
                                 <td class="info-value"><?= (int)($agent['nombre_enfant'] ?? 0) ?></td>
                             </tr>
                             <tr>
-                                <th scope="row" class="info-label">Contrat Actuel</th>
+                                <th scope="row" class="info-label">Type de contrat en cours</th>
                                 <td class="info-value"><?= htmlspecialchars($agent['contrat_actuel'] ?: '—') ?></td>
                                 <th scope="row" class="info-label">Période du contrat</th>
-                                <td class="info-value"><?= $agent['date_debut_contrat'] ? htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($agent['date_debut_contrat']))) : '—' ?> à <?= $agent['date_fin_contrat'] ? htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($agent['date_fin_contrat']))) : 'En cours' ?></td>
+                                <td class="info-value"><?= $agent['date_debut_contrat'] ? htmlspecialchars(date('d/m/Y', strtotime($agent['date_debut_contrat']))) : '—' ?> à <?= $agent['date_fin_contrat'] ? htmlspecialchars(date('d/m/Y', strtotime($agent['date_fin_contrat']))) : 'En cours' ?></td>
                             </tr>
                             </tbody>
                         </table>
@@ -179,7 +179,7 @@ $prochaine = $prochaine ?? null;
                                     <li><i class="bi bi-mortarboard me-2"></i>
                                         <strong><?= htmlspecialchars($f['intitule']) ?></strong>
                                         <?= $f['organisme'] ? '— ' . htmlspecialchars($f['organisme']) : '' ?>
-                                        <br><small>du <?= htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($f['date_debut']))) ?><?= $f['date_fin'] ? ' au ' . htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($f['date_fin']))) : '' ?></small>
+                                        <br><small>du <?= htmlspecialchars(date('d/m/Y', strtotime($f['date_debut']))) ?><?= $f['date_fin'] ? ' au ' . htmlspecialchars(date('d/m/Y', strtotime($f['date_fin']))) : '' ?></small>
                                         <?php if ($canWriteDossier): ?>
                                             <span class="record-actions"><button type="button" class="record-edit" data-kind="formation" data-id="<?= (int)$f['id_formation'] ?>" data-intitule="<?= htmlspecialchars($f['intitule'], ENT_QUOTES) ?>" data-organisme="<?= htmlspecialchars($f['organisme'] ?? '', ENT_QUOTES) ?>" data-debut="<?= htmlspecialchars($f['date_debut']) ?>" data-fin="<?= htmlspecialchars($f['date_fin'] ?? '') ?>"><i class="bi bi-pencil"></i></button><button type="button" class="record-delete" data-kind="formation" data-id="<?= (int)$f['id_formation'] ?>"><i class="bi bi-trash"></i></button></span>
                                         <?php endif; ?>
@@ -202,7 +202,7 @@ $prochaine = $prochaine ?? null;
                                     <?php foreach ($conges as $c): ?>
                                         <li><i class="bi bi-airplane me-2"></i>
                                             <strong><?= htmlspecialchars($c['type_conge']) ?></strong>
-                                            <br><small>du <?= htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($c['date_debut']))) ?><?= $c['date_fin'] ? ' au ' . htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($c['date_fin']))) : '' ?></small>
+                                            <br><small>du <?= htmlspecialchars(date('d/m/Y', strtotime($c['date_debut']))) ?><?= $c['date_fin'] ? ' au ' . htmlspecialchars(date('d/m/Y', strtotime($c['date_fin']))) : '' ?></small>
                                         </li>
                                     <?php endforeach; ?>
                                 </ul>
@@ -247,7 +247,7 @@ $prochaine = $prochaine ?? null;
                     <div class="widget-content">
                         <?php if ($prochaine): ?>
                             <div class="alert-item"><i class="bi bi-calendar-check"></i>
-                                Prochaine formation : <?= htmlspecialchars($prochaine['intitule']) ?> le <?= htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($prochaine['date_debut']))) ?>
+                                Prochaine formation : <?= htmlspecialchars($prochaine['intitule']) ?> le <?= htmlspecialchars(date('d/m/Y', strtotime($prochaine['date_debut']))) ?>
                             </div>
                         <?php else: ?>
                             <div class="text-muted">Aucun rappel à venir.</div>
@@ -273,7 +273,7 @@ $prochaine = $prochaine ?? null;
                                         <tr class="document-list-row">
                                             <td><span class="document-type-label" title="<?= htmlspecialchars($doc['libelle'] ?: $doc['type_doc'] ?: '—', ENT_QUOTES) ?>"><?= htmlspecialchars($doc['libelle'] ?: $doc['type_doc'] ?: '—') ?></span></td>
                                             <td class="document-name" title="<?= htmlspecialchars($doc['nom_doc'], ENT_QUOTES) ?>"><?= htmlspecialchars($doc['nom_doc']) ?></td>
-                                            <td class="document-date"><?= $doc['date_ajout'] ? htmlspecialchars(date(DISPLAY_DATE_FORMAT, strtotime($doc['date_ajout']))) : '—' ?></td>
+                                            <td class="document-date"><?= $doc['date_ajout'] ? htmlspecialchars(date('d/m/Y', strtotime($doc['date_ajout']))) : '—' ?></td>
                                             <td class="document-actions">
                                                 <?php if (!empty($doc['url'])): ?>
                                                     <a href="<?= htmlspecialchars($doc['url'], ENT_QUOTES) ?>" class="record-action-button document-view-link" data-document-name="<?= htmlspecialchars($doc['nom_doc'], ENT_QUOTES) ?>" title="Visualiser le document" aria-label="Visualiser le document"><i class="bi bi-eye" aria-hidden="true"></i></a>
