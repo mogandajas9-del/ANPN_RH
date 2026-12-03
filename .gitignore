@@ -1,0 +1,18 @@
+.env
+.env.*
+!.env.example
+
+# Local development environments and generated Python files
+/.venv/
+/__pycache__/
+*.py[cod]
+
+# Composer dependencies are restored with composer install
+/vendor/
+
+# Runtime uploads and backups must not be committed
+/uploads/
+/public/uploads/*
+!/public/uploads/agents/
+/public/uploads/agents/*
+!/public/uploads/agents/.gitkeep

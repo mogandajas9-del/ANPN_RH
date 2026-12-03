@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" role="img" aria-labelledby="logoTitle">
+  <title id="logoTitle">Parcs Gabon</title>
+  <defs>
+    <linearGradient id="leafGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60b74a" />
+      <stop offset="100%" stop-color="#1f8f5f" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(12,8)">
+    <path d="M22 0c-10 0-18 8-18 18 0 6 3 11 7 14 3 2 7 3 11 5 2 1 4 2 5 4 2 2 3 5 3 8 0 6-4 10-10 10-5 0-10-4-10-10" fill="#1f1f1f" />
+    <path d="M52 12c4-6 6-12 6-12s-7 2-11 3c-5 1-9 6-10 12-1 6 1 14 3 18s7 8 12 8 10-4 12-9c2-5 1-12-1-18s-5-11-9-13z" fill="#1f1f1f" />
+    <path d="M70 8c-7 2-13 9-15 16-2 7-1 14 4 18 4 4 11 5 18 4 7-1 12-6 14-12 2-7-1-15-6-20-4-4-11-6-15-6z" fill="url(#leafGradient)" />
+    <path d="M62 16c-4 4-10 9-13 16-2 5-2 10-1 14 1 4 5 7 9 8 4 1 10 0 14-2 5-2 9-6 11-11 2-4 2-10 0-14-2-6-7-10-12-11-4 0-9 1-13 0z" fill="#fff" opacity="0.25" />
+  </g>
+  <text x="100" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#1e3a5f">Parcs</text>
+  <text x="100" y="74" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700" fill="#1e3a5f">Gabon</text>
+</svg>

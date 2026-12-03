@@ -1,0 +1,39 @@
+Options -Indexes
+
+DirectoryIndex index.php
+
+RewriteEngine On
+
+# Redirige les requêtes directes contenant une extension PHP vers des URLs propres.
+# THE_REQUEST évite que cette redirection n’affecte les réécritures internes d’Apache.
+RewriteCond %{THE_REQUEST} \s/+ANPN/(?:public/)?(index|app|logout)\.php(?:[?\s]) [NC]
+RewriteRule ^(?:public/)?(index|app|logout)\.php$ /ANPN/$1 [R=301,L,NE]
+
+# Conserve la racine de l’application comme point d’entrée public.
+RewriteRule ^$ public/index.php [END]
+
+# Définit les routes propres des pages principales de l’application.
+RewriteRule ^(index|app|logout)/?$ public/$1.php [END]
+
+# Redirige les anciennes URLs d’API contenant .php vers des URLs sans extension.
+RewriteCond %{REQUEST_METHOD} ^(?:GET|HEAD)$ [NC]
+RewriteCond %{THE_REQUEST} \s/+ANPN/(?:public/)?api/[^?\s]+\.php(?:[?\s]) [NC]
+RewriteRule ^api/(.+)\.php$ /ANPN/api/$1 [R=301,L,NE]
+
+# Dirige les URLs d’API sans extension vers leur fichier PHP correspondant.
+RewriteRule ^api/(.+?)/?$ public/api/$1.php [END]
+
+# Conserve l’accès aux ressources publiques en masquant le dossier physique public/.
+RewriteRule ^(assets|bootstrap|images|uploads)(/.*)?$ public/$1$2 [END]
+
+# Le code interne de l’application ne doit jamais être servi directement.
+RewriteRule ^(config|includes|views|database|Sauvegardes|vendor)(/|$) - [F]
+
+# N’expose pas les fichiers internes ni les métadonnées du dépôt.
+<FilesMatch "^(\.env(?:\..*)?|composer\.(json|lock)|phpunit\.xml(?:\.dist)?|README\.md|.*\.(?:py|sql|log))$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+</IfModule>
